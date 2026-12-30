@@ -1,0 +1,1 @@
+Dieses Projekt beinhaltet ein Python-Skript zum Extrahieren von Abrechnungsdaten aus PDF-Dateien, die irgendeine mir unbekannte Hausverwaltersoftware zwecks Jahresabrechnung auswirft, und eine HTML-Seite, die das Ganze in eine Betriebskostenabrechnung für einen hypothetischen Mieter ummünzt.
