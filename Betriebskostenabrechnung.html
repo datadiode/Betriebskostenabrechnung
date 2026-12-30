@@ -1,0 +1,95 @@
+<meta charset="UTF-8">
+<title>Betriebskostenabrechnung</title>
+<style>
+textarea { display: none; }
+table { border-collapse: collapse; margin: 15px 5px 5px 5px; }
+caption { text-align: left; font-weight: bold; }
+th:first-child, td:first-child { width: 30em; text-align: left; }
+th:last-child, td:last-child { width: 5em; text-align: right; }
+th, td { padding: 5px; }
+h3, h4 { margin: 5px; }
+</style>
+<script src='Betriebskostenabrechnung.js'></script>
+
+<h3 id='for'>Betriebskostenabrechnung für </h3>
+<h4>Musterstr. 3, 12345 Musterstadt, Wohnung 8</h4>
+<h4>Mieter: Max Mustermieter</h4>
+
+<table border='1'>
+<caption>Betriebskosten</caption>
+<tr><th>Kostenart</th><th>Betrag in €</th></tr>
+<script>
+var textarea = document.getElementById('hausgeld');
+var lines = textarea.innerHTML.split('\n');
+textarea.rows = lines.length;
+var state = 0;
+var sum = 0.0;
+for (var line of lines)
+{
+    var matches = /\(\d\d\.\d\d\.(\d\d\d\d)\s-\s\d\d\.\d\d\.(\d\d\d\d\))/.exec(line);
+    if (matches)
+    {
+        document.getElementById('for').insertAdjacentText("beforeEnd", matches[1]);
+        matches = null;
+    }
+    else if (line.includes("Heizkostenabrechnung"))
+        state = 3;
+    else if (line.includes("Nicht umlagefähige Beträge"))
+        state = 0;
+    else if (line.includes("Umlagefähige Beträge"))
+        state = 1;
+    else if (state == 1 && line.includes(" Ihr Anteil "))
+        state = 2;
+    else if (state == 2)
+        matches = /^[\d\/]+\s(.+)\s\S+\s\S+\s\S+\s\S+\s(\S+)$/.exec(line);
+    else if (state == 3)
+        matches = /^(\w+)\/Zwi.+:\s\S+\s(\S+)$/.exec("Heizkosten/" + line);
+    if (matches)
+    {
+        document.writeln("<td>" + matches[1].replaceAll(" ", "") + "</td><td>" + matches[2] + "</td></tr>");
+        sum += parseFloat(matches[2].replace(",", "."));
+    }
+}
+
+var amount = 22.12 * 4;
+document.writeln("<tr><td>Grundsteuer</td><td>" + amount.toFixed(2).replace(".", ",") + "</td></tr>");
+sum += amount;
+document.writeln("<tr><th>Summe</th><th>" + sum.toFixed(2).replace(".", ",") + "</th></tr>");
+</script>
+
+</table>
+<table border='1'>
+<caption>Vorauszahlungen</caption>
+<script>
+var paid = 0.0;
+for (var month of ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"])
+{
+    var amount = 110.00;
+    document.writeln("<tr><td>" + month + "</td><td>" + amount.toFixed(2).replace(".", ",") + "</td></tr>");
+    paid += amount;
+}
+document.writeln("<th>Summe</td><th>" + paid.toFixed(2).replace(".", ",") + "</th></tr>");
+</script>
+</table>
+
+</table>
+<table border='1'>
+<caption>Abrechnungsergebnis</caption>
+<script>
+textarea = document.getElementById('heizkosten');
+lines = textarea.innerHTML.split('\n');
+textarea.rows = lines.length;
+var carbon = 0;
+for (var line of lines)
+{
+    var matches = /\sdavon\seinen\sAnteil\svon\s.*-(\d+,\d+)/.exec(line);
+    if (matches)
+        carbon = parseFloat(matches[1].replace(",", "."))
+}
+
+document.writeln("<tr><td>Betriebskosten</td><td>" + sum.toFixed(2).replace(".", ",") + "</td></tr>");
+document.writeln("<tr><td>./. Vorauszahlungen</td><td>" + paid.toFixed(2).replace(".", ",") + "</td></tr>");
+document.writeln("<tr><td>./. Vermieteranteil Kohlendioxid-Abgabe</td><td>" + carbon.toFixed(2).replace(".", ",") + "</td></tr>");
+document.writeln("<tr><th>Überschuss (-) / Fehlbetrag (+)</th><th>" + (sum - paid - carbon).toFixed(2).replace(".", ",") + "</th></tr>");
+</script>
+</table>
